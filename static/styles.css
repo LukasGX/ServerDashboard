@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light;
+  --bg: #eef1f4;
+  --ink: #14202b;
+  --muted: #5b6875;
+  --line: #d9dee4;
+  --up: #12814a;
+  --down: #c62a22;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+}
+.shell { width: 100%; padding: 32px clamp(16px, 3vw, 40px) 48px }
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 28px;
+}
+.bar h1 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin: 0 }
+.bar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; color: var(--muted); font-size: 14px }
+.count { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; font-weight: 700; color: #fff }
+.count.up { background: var(--up) }
+.count.down { background: var(--down) }
+.count.none { background: #fff; color: var(--muted); border: 1px solid var(--line) }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.card { border-radius: 12px; color: #fff; padding: 22px 24px; min-width: 0 }
+.card.up { background: var(--up) }
+.card.down { background: var(--down) }
+.card-head { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "status line" "name line"; align-items: center; gap: 6px 24px }
+.status { grid-area: status }
+.name { grid-area: name }
+.line { grid-area: line }
+.status { font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin: 0 }
+.name { font-size: 20px; font-weight: 700; margin: 0; overflow-wrap: anywhere }
+.line { margin: 0; font-size: 14px; opacity: .9; text-align: right }
+.card details { margin-top: 18px; border-top: 1px solid #ffffff55; padding-top: 12px }
+.card summary { cursor: pointer; font-size: 14px; font-weight: 600 }
+.card pre {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  background: #00000033;
+  border-radius: 8px;
+  font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.empty { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 40px 28px; max-width: 640px }
+.empty h2 { margin: 0 0 8px; font-size: 22px }
+.empty p { color: var(--muted); margin: 0 0 16px }
+.empty pre { display: inline-block; margin: 0; padding: 12px 14px; background: var(--bg); border-radius: 8px; font: 13px ui-monospace, monospace }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
+.card :focus-visible { outline-color: #fff }
+@media (max-width: 720px) {
+  .card-head { grid-template-columns: 1fr; grid-template-areas: "status" "name" "line" }
+  .line { text-align: left }
+  .status { font-size: 30px }
+}
+
+.actions { display: flex; gap: 10px; margin-top: 18px }
+.actions button {
+  font: inherit; font-size: 14px; font-weight: 700; color: #fff; cursor: pointer;
+  background: #ffffff26; border: 1.5px solid #ffffffaa; border-radius: 8px; padding: 8px 18px;
+}
+.actions button:hover:not(:disabled) { background: #ffffff40 }
+.actions button:disabled { opacity: .5; cursor: progress }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: min(90vw, 640px); padding: 12px 18px; border-radius: 10px; color: #fff; font-weight: 600; white-space: pre-wrap; box-shadow: 0 6px 24px #0004 }
+#toast.ok { background: var(--ink) }
+#toast.fail { background: #7a1510 }
+
+.logout { font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; cursor: pointer }
+.logout:hover { background: var(--bg) }
+.bar-right form { margin: 0 }
+.login { max-width: 360px; margin: 14vh auto 0; padding: 0 20px }
+.login h1 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 24px }
+.login label { display: block; font-weight: 600; margin-bottom: 6px }
+.login input { width: 100%; font: inherit; padding: 10px 12px; border: 1.5px solid var(--muted); border-radius: 8px; background: #fff; color: var(--ink) }
+.login .error { color: var(--down); font-weight: 600; margin: 12px 0 0 }
+.login button { width: 100%; margin-top: 16px; font: inherit; font-weight: 700; color: #fff; background: var(--ink); border: 0; border-radius: 8px; padding: 11px; cursor: pointer }

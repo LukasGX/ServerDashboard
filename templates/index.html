@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>
+			{% if down %}{{ down }} down{% else %}All running{% endif %} ·
+			Service status
+		</title>
+		<link
+			rel="stylesheet"
+			href="{{ url_for('static', path='/styles.css') }}" />
+	</head>
+	<body>
+		<main class="shell">
+			<header class="bar">
+				<h1>Service status</h1>
+				<div class="bar-right">
+					<span>Checked {{ checked_at }}</span>
+					{% if services %}
+					<span class="count up">{{ running }} running</span>
+					<span class="count {{ 'down' if down else 'none' }}"
+						>{{ down }} down</span
+					>
+					{% endif %}
+				</div>
+			</header>
+
+			{% if services %}
+			<div class="grid">
+				{% for service in services %}
+				<article class="card {{ 'up' if service.running else 'down' }}">
+					<div class="card-head">
+						<p class="status">
+							{{ 'Running' if service.running else 'Down' }}
+						</p>
+						<h2 class="name">{{ service.name }}</h2>
+						<p class="line">{{ service.active }}</p>
+					</div>
+					<div class="actions">
+						<button
+							type="button"
+							data-action="restart"
+							data-name="{{ service.name }}">
+							Restart
+						</button>
+						<button
+							type="button"
+							data-action="stop"
+							data-name="{{ service.name }}">
+							Stop
+						</button>
+					</div>
+					<details data-name="{{ service.name }}">
+						<summary>Show systemctl output</summary>
+						<pre>{{ service.details }}</pre>
+					</details>
+				</article>
+				{% endfor %}
+			</div>
+			{% else %}
+			<section class="empty">
+				<h2>No services to watch</h2>
+				<p>
+					Add unit names to <code>OBSERVE</code> in the
+					<code>.env</code> file, then restart the app.
+				</p>
+				<pre>OBSERVE="nginx.service,postgresql.service"</pre>
+			</section>
+			{% endif %}
+		</main>
+		<div id="toast" role="status" aria-live="polite" hidden></div>
+		<script>
+			const REFRESH_MS = 10000;
+			async function refresh() {
+				try {
+					const res = await fetch(window.location.href, { cache: "no-store" });
+					if (res.redirected || res.status === 401) return location.reload();
+					if (!res.ok) return;
+					const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+					const open = new Set(
+						[...document.querySelectorAll("details[open]")].map((d) => d.dataset.name)
+					);
+					doc.querySelectorAll("details").forEach((d) => {
+						if (open.has(d.dataset.name)) d.open = true;
+					});
+					document.title = doc.title;
+					document.querySelector("main").replaceWith(doc.querySelector("main"));
+				} catch (e) {
+					/* server unreachable; retry on next tick */
+				}
+			}
+			setInterval(refresh, REFRESH_MS);
+
+			const toast = document.getElementById("toast");
+			let toastTimer;
+			function showToast(message, ok) {
+				toast.textContent = message;
+				toast.className = ok ? "ok" : "fail";
+				toast.hidden = false;
+				clearTimeout(toastTimer);
+				toastTimer = setTimeout(() => (toast.hidden = true), ok ? 4000 : 10000);
+			}
+			document.addEventListener("click", async (event) => {
+				const button = event.target.closest("button[data-action]");
+				if (!button) return;
+				const { action, name } = button.dataset;
+				if (!confirm(`${action === "stop" ? "Stop" : "Restart"} ${name}?`)) return;
+				const buttons = button.parentElement.querySelectorAll("button");
+				buttons.forEach((b) => (b.disabled = true));
+				try {
+					const res = await fetch(`/api/services/${action}`, {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({ name }),
+					});
+					if (res.status === 401) return location.reload();
+					const data = await res.json().catch(() => ({}));
+					const ok = res.ok && data.ok;
+					showToast(data.message || data.detail || `Request failed (${res.status}).`, ok);
+				} catch (e) {
+					showToast("Could not reach the server.", false);
+				}
+				await refresh();
+			});
+		</script>
+	</body>
+</html>
